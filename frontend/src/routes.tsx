@@ -4,6 +4,7 @@ import { RequireAuth, RequireRole } from "./auth/RequireAuth";
 import { Layout } from "./components/Layout";
 import { AuditLogPage } from "./pages/admin/AuditLogPage";
 import { ModelPage } from "./pages/admin/ModelPage";
+import { ManagementPatientsPage } from "./pages/management/ManagementPatientsPage";
 import { UsersPage } from "./pages/admin/UsersPage";
 import { ChangePasswordPage } from "./pages/ChangePasswordPage";
 import { ErrorPage } from "./pages/ErrorPage";
@@ -12,7 +13,6 @@ import { IndexPage } from "./pages/IndexPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PatientDetailPage } from "./pages/patients/PatientDetailPage";
-import { PatientFormPage } from "./pages/patients/PatientFormPage";
 import { PatientsPage } from "./pages/patients/PatientsPage";
 import { UploadPage } from "./pages/upload/UploadPage";
 
@@ -38,15 +38,18 @@ export const routes: RouteObject[] = [
             path: "patients",
             children: [
               { index: true, element: <PatientsPage /> },
-              { path: "new", element: <PatientFormPage /> },
               { path: ":patientId", element: <PatientDetailPage /> },
-              { path: ":patientId/edit", element: <PatientFormPage /> },
               { path: ":patientId/upload", element: <UploadPage /> },
             ],
           },
           { path: "upload", element: <UploadPage /> },
           { path: "cases/:caseId", element: <CasePage /> },
         ],
+      },
+      {
+        path: "management",
+        element: <RequireRole roles={["management"]} />,
+        children: [{ path: "patients", element: <ManagementPatientsPage /> }],
       },
       {
         path: "admin",

@@ -9,6 +9,8 @@ export interface PatientFormValues {
   sex: Sex | "";
   phone: string;
   notes: string;
+  phone_country_code: string;
+  assigned_doctor_id: string;
 }
 
 export type PatientField = keyof PatientFormValues;
@@ -21,6 +23,8 @@ export const EMPTY_PATIENT_FORM: PatientFormValues = {
   sex: "",
   phone: "",
   notes: "",
+  phone_country_code: "PK",
+  assigned_doctor_id: "",
 };
 
 export const MAX_LENGTH = { full_name: 120, mr_number: 32, phone: 32, notes: 2000 } as const;
@@ -73,22 +77,28 @@ export function validatePatientForm(values: PatientFormValues): PatientFormError
 /** Tidied request body. Call only after validatePatientForm returned no errors. */
 export function toPatientInput(values: PatientFormValues): PatientInput {
   return {
-    full_name: collapseSpaces(values.full_name),
-    mr_number: normalizeMrNumber(values.mr_number),
-    date_of_birth: values.date_of_birth,
-    sex: values.sex as Sex,
-    phone: values.phone.trim() || null,
-    notes: values.notes.trim() || null,
-  };
+  full_name: collapseSpaces(values.full_name),
+  date_of_birth: values.date_of_birth,
+  sex: values.sex as Sex,
+  phone: values.phone.trim() || null,
+  phone_country_code: values.phone.trim()
+    ? values.phone_country_code
+    : null,
+  assigned_doctor_id: values.assigned_doctor_id || null,
+  notes: values.notes.trim() || null,
+};
 }
 
 export function formValuesOf(patient: Patient): PatientFormValues {
   return {
     full_name: patient.full_name,
-    mr_number: patient.mr_number,
+    mr_number: patient.mr_number ?? "",
     date_of_birth: patient.date_of_birth,
     sex: patient.sex,
     phone: patient.phone ?? "",
+    phone_country_code: patient.phone_country_code ?? "PK",
+    assigned_doctor_id: patient.assigned_doctor_id ?? "",
     notes: patient.notes ?? "",
   };
 }
+

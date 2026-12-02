@@ -5,6 +5,7 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { getCase, type CaseDetail, type TimelineEntry } from "../../api/cases";
 import { formatBytes, isFinal, STATUS_LABELS, STATUS_STEPS } from "../../caseStatus";
 import { AiResultCard } from "../../components/AiResultCard";
+import { CaseComparisonCard } from "../../components/CaseComparisonCard";
 import { StatusBadge } from "../../components/StatusBadge";
 import { Alert, Loading } from "../../components/ui";
 import { formatDate, formatDateTime } from "../../format";
@@ -215,6 +216,9 @@ export function CasePage() {
         )}
       </section>
       <ResultCard detail={detail} />
+      {detail.status === "completed" && detail.result && !detail.result.is_stub && (
+        <CaseComparisonCard caseId={detail.id} />
+      )}
       <div className="grid gap-6 lg:grid-cols-2">
         <Timeline detail={detail} />
         <ScanDetailsCard detail={detail} />

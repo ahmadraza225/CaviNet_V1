@@ -5,75 +5,99 @@ import { DISCLAIMER, NAV_ITEMS, ROLE_LABELS } from "../navigation";
 import { DemoBanner } from "./DemoBanner";
 import { NotificationBell } from "./NotificationBell";
 
+const NAV_ICONS: Record<string, string> = {
+  Dashboard: "⌂",
+  Patients: "♙",
+  "Upload CT": "＋",
+  "Audit log": "▤",
+  Users: "♧",
+  Model: "◈",
+};
+
 export function Layout() {
   const { user, signOut } = useAuth();
   const items = user ? NAV_ITEMS.filter((item) => item.roles.includes(user.role)) : [];
   const showNav = user && !user.must_change_password;
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="bg-brand-700 text-white shadow">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-8">
-            <NavLink to="/" className="text-xl font-bold tracking-wide">
-              CaviNet
-            </NavLink>
-            {showNav && (
-              <nav aria-label="Main navigation" className="flex gap-6 text-sm">
-                {items.map((item) => (
-                  <NavLink
-                    key={item.label}
-                    to={item.to}
-                    end={item.to === "/"}
-                    className={({ isActive }) =>
-                      isActive ? "font-semibold underline" : "opacity-90 hover:opacity-100"
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                ))}
-              </nav>
-            )}
+    <div className="app-shell">
+      {showNav && (
+        <aside className="app-sidebar">
+          <NavLink to="/" className="brand-lockup" aria-label="CaviNet home">
+            <span className="brand-mark">C</span>
+            <span>
+              <strong>CaviNet</strong>
+              <small>CLINICAL INTELLIGENCE</small>
+            </span>
+          </NavLink>
+
+          <div className="sidebar-caption">WORKSPACE</div>
+          <nav aria-label="Main navigation" className="sidebar-nav">
+            {items.map((item) => (
+              <NavLink
+                key={item.label}
+                to={item.to}
+                end={item.to === "/"}
+                className={({ isActive }) => `sidebar-link${isActive ? " active" : ""}`}
+              >
+                <span className="sidebar-icon" aria-hidden="true">
+                  {NAV_ICONS[item.label] ?? "•"}
+                </span>
+                <span>{item.label}</span>
+                {item.label === "Dashboard" && <span className="nav-active-dot" />}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="sidebar-bottom">
+            <div className="sidebar-help-mark">i</div>
+            <div>
+              <strong>Clinical support</strong>
+              <small>AI-assisted CT review</small>
+            </div>
+          </div>
+        </aside>
+      )}
+
+      <div className="app-main-column">
+        <header className="app-topbar">
+          <div className="topbar-context">
+            <span className="topbar-kicker">CAVINET / WORKSPACE</span>
+            <span className="topbar-title">Tuberculosis Imaging Review</span>
           </div>
           {user && (
-            <div className="flex items-center gap-4 text-sm">
+            <div className="topbar-actions">
               {showNav && user.role === "doctor" && <NotificationBell />}
-              <span>
-                <span className="font-medium">{user.full_name}</span>{" "}
-                <span className="rounded bg-brand-800 px-2 py-0.5 text-xs">
-                  {ROLE_LABELS[user.role]}
+              <div className="user-chip">
+                <span className="user-avatar">
+                  {user.full_name.trim().charAt(0).toUpperCase()}
                 </span>
-              </span>
+                <span className="user-meta">
+                  <strong>{user.full_name}</strong>
+                  <small>{ROLE_LABELS[user.role]}</small>
+                </span>
+              </div>
               {showNav && (
-                <NavLink to="/change-password" className="opacity-90 hover:opacity-100">
-                  Change password
+                <NavLink to="/change-password" className="topbar-link">
+                  Account
                 </NavLink>
               )}
-              <button
-                type="button"
-                onClick={() => void signOut()}
-                className="rounded border border-white/40 px-3 py-1 hover:bg-white/10"
-              >
+              <button type="button" onClick={() => void signOut()} className="signout-button">
                 Sign out
               </button>
             </div>
           )}
-        </div>
-      </header>
-      {showNav && <DemoBanner />}
+        </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
-        <Outlet />
-      </main>
-
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-6 py-4 text-xs text-slate-500">
+        {showNav && <DemoBanner />}
+        <main className="app-content">
+          <Outlet />
+        </main>
+        <footer className="app-footer">
           <p>{DISCLAIMER}</p>
-          <p className="mt-1">
-            CaviNet research prototype · Air University Islamabad · FYP 2025–2027
-          </p>
-        </div>
-      </footer>
+          <p>CaviNet research prototype · Air University Islamabad · FYP 2025–2027</p>
+        </footer>
+      </div>
     </div>
   );
 }

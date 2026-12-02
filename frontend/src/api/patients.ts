@@ -7,11 +7,13 @@ export type SortOrder = "asc" | "desc";
 export interface Patient {
   id: string;
   full_name: string;
-  mr_number: string;
+  mr_number?: string;
   date_of_birth: string;
   age: number;
   sex: Sex;
   phone: string | null;
+  phone_country_code: string | null;
+  assigned_doctor_id: string | null;
   notes: string | null;
   created_at: string;
   updated_at: string;
@@ -48,10 +50,12 @@ export interface PatientListParams {
 
 export interface PatientInput {
   full_name: string;
-  mr_number: string;
+  mr_number?: string;
   date_of_birth: string;
   sex: Sex;
   phone: string | null;
+  phone_country_code: string | null;
+  assigned_doctor_id: string | null;
   notes: string | null;
 }
 

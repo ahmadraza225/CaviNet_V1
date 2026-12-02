@@ -102,6 +102,7 @@ function AddUserForm({ onCreated }: { onCreated: (user: UserSummary) => void }) 
         >
           <option value="doctor">Doctor</option>
           <option value="admin">Administrator</option>
+          <option value="management">Management</option>
         </SelectField>
         <TextField
           label="Temporary password"
@@ -143,7 +144,7 @@ function UserRow({
   function changeRole(role: Role) {
     run.mutate(() => updateUser(user.id, { role }), {
       onSuccess: () =>
-        onDone(`${user.full_name} is now ${role === "admin" ? "an administrator" : "a doctor"}.`),
+        onDone(`${user.full_name} is now ${role === "admin" ? "an administrator" : role === "management" ? "a management user" : "a doctor"}.`),
     });
   }
 
@@ -189,6 +190,7 @@ function UserRow({
         >
           <option value="doctor">Doctor</option>
           <option value="admin">Administrator</option>
+          <option value="management">Management</option>
         </select>
       </td>
       <td className="px-3 py-3">

@@ -12,9 +12,10 @@ export const NAV_ITEMS: { to: string; label: string; roles: Role[] }[] = [
   { to: "/", label: "Dashboard", roles: ["doctor"] },
   { to: "/patients", label: "Patients", roles: ["doctor"] },
   { to: "/", label: "Home", roles: ["admin"] },
+  { to: "/management/patients", label: "Patient Management", roles: ["management"] },
   { to: "/admin/users", label: "Users", roles: ["admin"] },
   { to: "/admin/audit-log", label: "Audit log", roles: ["admin"] },
   { to: "/admin/model", label: "Model", roles: ["admin"] },
 ];
 
-export const ROLE_LABELS: Record<Role, string> = { doctor: "Doctor", admin: "Administrator" };
+export const ROLE_LABELS: Record<Role, string> = { doctor: "Doctor", admin: "Administrator", management: "Management" };

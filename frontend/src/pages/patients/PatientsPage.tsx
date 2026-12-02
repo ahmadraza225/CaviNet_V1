@@ -114,12 +114,7 @@ export function PatientsPage() {
       {notice && <Alert tone="success">{notice}</Alert>}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold text-brand-700">Patients</h1>
-        <Link
-          to="/patients/new"
-          className="rounded-md bg-brand-700 px-3 py-2 text-sm font-medium text-white hover:bg-brand-800"
-        >
-          Add patient
-        </Link>
+
       </div>
 
       <form role="search" onSubmit={submitSearch} className="flex flex-wrap gap-2">
@@ -160,7 +155,7 @@ export function PatientsPage() {
             {params.q
               ? `No patients match “${params.q}”.`
               : data.total === 0
-                ? "No patients yet. Use Add patient to create the first record."
+                ? "No patients have been assigned to you yet. The Management team will assign patients to your account."
                 : "This page is empty."}
           </p>
         )}

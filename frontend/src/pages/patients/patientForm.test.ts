@@ -11,12 +11,15 @@ import {
 } from "./patientForm";
 
 const valid: PatientFormValues = {
-  full_name: "Amina Bibi",
-  mr_number: "MR-1001",
-  date_of_birth: "1975-04-12",
+  full_name: "Test Patient",
+  mr_number: "MR-001",
+  date_of_birth: "2000-01-01",
   sex: "female",
-  phone: "",
+  phone: "3001234567",
+  phone_country_code: "PK",
+  assigned_doctor_id: "",
   notes: "",
+
 };
 
 describe("patient form rules (mirror the server, FR-03.1)", () => {

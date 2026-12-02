@@ -1,7 +1,15 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { getResult, type AiResult, type CombinedResult, type ConfidenceBand } from "../api/cases";
+import {
+  getDoctorAssessment,
+  getResult,
+  saveDoctorAssessment,
+  type AiResult,
+  type CombinedResult,
+  type ConfidenceBand,
+} from "../api/cases";
 import { formatDateTime } from "../format";
 import { DEMO_BANNER } from "../navigation";
 import { ReportButton } from "./ReportButton";
@@ -205,6 +213,74 @@ function ResultBody({ result, caseId }: { result: AiResult; caseId: string }) {
   );
 }
 
+function DoctorAssessmentPanel({ caseId }: { caseId: string }) {
+  const queryClient = useQueryClient();
+  const assessment = useQuery({
+    queryKey: ["doctor-assessment", caseId],
+    queryFn: () => getDoctorAssessment(caseId),
+  });
+  const [draft, setDraft] = useState<string | null>(null);
+  const feedback = draft ?? assessment.data?.feedback ?? "";
+
+  const save = useMutation({
+    mutationFn: () => saveDoctorAssessment(caseId, feedback.trim()),
+    onSuccess: (data) => {
+      queryClient.setQueryData(["doctor-assessment", caseId], data);
+      queryClient.invalidateQueries({ queryKey: ["case-comparison", caseId] });
+      setDraft(data.feedback ?? "");
+    },
+  });
+
+  return (
+    <section aria-labelledby="doctor-assessment-title" className="mt-6 rounded-lg border border-slate-200 p-5">
+      <h3 id="doctor-assessment-title" className="text-lg font-semibold text-slate-800">
+        Doctor's Clinical Assessment
+      </h3>
+      <p className="mt-1 text-sm text-slate-600">
+        Add your clinical observations and assessment separately from the AI result. This will be included in the PDF report.
+      </p>
+      {assessment.isPending && <p className="mt-3 text-sm text-slate-500">Loading saved assessment…</p>}
+      {assessment.isError && (
+        <Alert tone="error">{(assessment.error as Error).message}</Alert>
+      )}
+      <label htmlFor="doctor-feedback" className="mt-4 block text-sm font-medium text-slate-700">
+        Clinical feedback
+      </label>
+      <textarea
+        id="doctor-feedback"
+        value={feedback}
+        onChange={(event) => setDraft(event.target.value)}
+        maxLength={10000}
+        rows={5}
+        placeholder="Enter your clinical observations, interpretation, and recommendations…"
+        className="mt-1 w-full rounded-md border border-slate-300 p-3 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+      />
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          disabled={save.isPending || !feedback.trim() || assessment.isPending}
+          onClick={() => save.mutate()}
+          className="rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {save.isPending ? "Saving…" : assessment.data?.feedback ? "Update Feedback" : "Save Feedback"}
+        </button>
+        {save.isSuccess && (
+          <span className="text-sm text-green-700">
+            Saved{save.data.doctor_name ? ` by ${save.data.doctor_name}` : ""}.
+          </span>
+        )}
+        {save.isError && <span className="text-sm text-red-700">{(save.error as Error).message}</span>}
+      </div>
+      {assessment.data?.reviewed_at && (
+        <p className="mt-2 text-xs text-slate-500">
+          Last saved {formatDateTime(assessment.data.reviewed_at)}
+          {assessment.data.doctor_name ? ` by ${assessment.data.doctor_name}` : ""}
+        </p>
+      )}
+    </section>
+  );
+}
+
 /** M-06 result for a completed case (FR-06.1 to FR-06.4, FR-05.6). */
 export function AiResultCard({ caseId }: { caseId: string }) {
   const result = useQuery({
@@ -224,7 +300,12 @@ export function AiResultCard({ caseId }: { caseId: string }) {
       <div className="mt-4">
         {result.isError && <Alert tone="error">{(result.error as Error).message}</Alert>}
         {result.isPending && <Loading>Loading the result…</Loading>}
-        {result.data && <ResultBody result={result.data} caseId={caseId} />}
+        {result.data && (
+          <>
+            <ResultBody result={result.data} caseId={caseId} />
+            <DoctorAssessmentPanel caseId={caseId} />
+          </>
+        )}
       </div>
     </section>
   );

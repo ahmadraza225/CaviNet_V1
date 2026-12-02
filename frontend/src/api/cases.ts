@@ -145,6 +145,47 @@ export const getCase = (id: string) => apiFetch<CaseDetail>(`/api/cases/${id}`);
 
 export const getResult = (id: string) => apiFetch<AiResult>(`/api/cases/${id}/result`);
 
+export interface DoctorAssessment {
+  feedback: string | null;
+  doctor_name: string | null;
+  reviewed_at: string | null;
+}
+
+export interface ComparisonScan {
+  case_id: string;
+  study_date: string | null;
+  uploaded_at: string;
+  completed_at: string | null;
+  predicted_class: string;
+  probability_tb_pct: number;
+  model_version: string | null;
+  is_demo: boolean;
+  doctor_feedback: string | null;
+  doctor_name: string | null;
+  reviewed_at: string | null;
+}
+
+export interface CaseComparison {
+  patient_id: string;
+  previous: ComparisonScan | null;
+  current: ComparisonScan;
+  probability_change_points: number | null;
+  comparable_models: boolean;
+  comparison_note: string | null;
+}
+
+export const getCaseComparison = (id: string) =>
+  apiFetch<CaseComparison>(`/api/cases/${id}/comparison`);
+
+export const getDoctorAssessment = (id: string) =>
+  apiFetch<DoctorAssessment>(`/api/cases/${id}/assessment`);
+
+export const saveDoctorAssessment = (id: string, feedback: string) =>
+  apiFetch<DoctorAssessment>(`/api/cases/${id}/assessment`, {
+    method: "PUT",
+    body: { feedback },
+  });
+
 /** The browser's time zone (e.g. "Asia/Karachi"), so the report date is in local time. */
 function localTimeZone(): string | undefined {
   try {

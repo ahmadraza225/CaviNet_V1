@@ -23,7 +23,7 @@ export interface UserSummary {
   id: string;
   email: string;
   full_name: string;
-  role: "doctor" | "admin";
+  role: "doctor" | "admin" | "management";
   is_active: boolean;
   must_change_password: boolean;
   is_locked: boolean;
