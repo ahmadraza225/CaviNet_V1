@@ -210,14 +210,12 @@ describe("Upload from the dashboard: choose the patient first (NFR-5)", () => {
     expect(api.callsTo("GET", "/api/patients").at(-1)!.query.get("q")).toBe("amina");
   });
 
-  it("offers to add a patient when none match", async () => {
+  it("explains how to get a patient when none are assigned", async () => {
     setup({ "GET /api/patients": { body: patientPage([]) } });
     renderRoute("/upload");
 
-    expect(await screen.findByText(/No patients yet\./)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Add a patient" })).toHaveAttribute(
-      "href",
-      "/patients/new",
-    );
+    expect(await screen.findByText(/No patients are assigned to you yet\./)).toBeInTheDocument();
+    expect(screen.getByText(/Ask Management to register the patient/)).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Add a patient" })).not.toBeInTheDocument();
   });
 });

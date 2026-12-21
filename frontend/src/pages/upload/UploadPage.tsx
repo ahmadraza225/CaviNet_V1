@@ -49,10 +49,9 @@ function PatientPicker() {
       {found.isError && <Alert tone="error">{(found.error as Error).message}</Alert>}
       {found.data && found.data.items.length === 0 && (
         <p className="text-sm text-slate-500">
-          {query ? `No patients match “${query}”.` : "No patients yet."}{" "}
-          <Link to="/patients/new" className="text-brand-600 underline">
-            Add a patient
-          </Link>
+          {query ? `No patients match “${query}”.` : "No patients are assigned to you yet."}{" "}
+          Patients are registered by Management and assigned to a doctor. Ask Management to register
+          the patient and assign them to you.
         </p>
       )}
       {found.data && found.data.items.length > 0 && (
